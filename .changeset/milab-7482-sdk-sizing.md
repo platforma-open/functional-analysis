@@ -7,5 +7,5 @@
 ---
 
 - The enrichment analysis asks for 8 GiB of memory instead of the 32 GiB queue default, so runs start sooner on busy or smaller machines
-- If the enrichment analysis runs out of memory, it now retries up to twice, each time with double the memory
+- On supported queues, enrichment retries up to twice after running out of memory, doubling the request each time
 - Small bug fixes and improvements
