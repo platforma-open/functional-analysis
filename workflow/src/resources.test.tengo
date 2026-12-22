@@ -1,16 +1,31 @@
+exec := import("@platforma-sdk/workflow-tengo:exec")
 test := import("@platforma-sdk/workflow-tengo:test")
 resources := import(":resources")
+units := import("@platforma-sdk/workflow-tengo:units")
 
 Test_enrichmentRequest := func() {
     for canRetry in [false, true] {
-        request := undefined
-        retry := false
-        builder := {
-            resources: func(spec) { request = spec },
-            oomRetry: func() { retry = true }
+        // The builder has no CPU getter. Check the request as it enters the SDK.
+        builder := exec.builder()
+        apply := builder.resources
+        builder.resources = func(spec) {
+            test.isEqual("heavy", spec.queue)
+            test.isEqual(16, spec.onCPU.cpu)
+            return apply(spec)
         }
-        resources.configure(builder, canRetry)
-        test.isEqual({ onCPU: { cpu: 16, ram: "8GiB" } }, request)
-        test.isEqual(canRetry, retry)
+        cmd := resources.enrichment(builder, func(queue) {
+            test.isEqual("heavy", queue)
+            return canRetry
+        })
+        test.isEqual("8GiB", cmd._ramRequest())
+        if !canRetry {
+            test.isTrue(is_undefined(cmd._fallbackEntries()), "unsupported queues run once")
+            continue
+        }
+        for gib in [16, 32] {
+            cmd = cmd._fallbackEntries().OOM[0].builder
+            test.isEqual(string(gib * units.GiB) + "b", cmd._ramRequest())
+        }
+        test.isTrue(is_undefined(cmd._fallbackEntries()), "stop after two retries")
     }
 }
