@@ -1,0 +1,16 @@
+test := import("@platforma-sdk/workflow-tengo:test")
+resources := import(":resources")
+
+Test_enrichmentRequest := func() {
+    for canRetry in [false, true] {
+        request := undefined
+        retry := false
+        builder := {
+            resources: func(spec) { request = spec },
+            oomRetry: func() { retry = true }
+        }
+        resources.configure(builder, canRetry)
+        test.isEqual({ onCPU: { cpu: 16, ram: "8GiB" } }, request)
+        test.isEqual(canRetry, retry)
+    }
+}

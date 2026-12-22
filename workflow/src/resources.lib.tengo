@@ -1,0 +1,11 @@
+configure := func(builder, canRetry) {
+    // Measured memory use stayed flat across input sizes.
+    builder.resources({ onCPU: { cpu: 16, ram: "8GiB" } })
+    // Without OOM reporting, oomRetry() starts with the largest retry
+    // allocation. Keep the original request on unsupported queues.
+    if canRetry {
+        builder.oomRetry()
+    }
+}
+
+export { configure: configure }

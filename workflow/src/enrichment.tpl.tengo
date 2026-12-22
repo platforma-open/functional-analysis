@@ -3,6 +3,7 @@ self := import("@platforma-sdk/workflow-tengo:tpl")
 text := import("text")
 xsv := import("@platforma-sdk/workflow-tengo:pframes.xsv")
 exec := import("@platforma-sdk/workflow-tengo:exec")
+resources := import(":resources")
 execLimits := import("@platforma-sdk/workflow-tengo:exec.limits")
 execConstants := import("@platforma-sdk/workflow-tengo:exec.constants")
 assets := import("@platforma-sdk/workflow-tengo:assets")
@@ -44,15 +45,8 @@ self.body(func(inputs) {
         saveFile("top10PathwayEnrichmentResults.csv").
         printErrStreamToStdout().
         saveStdoutStream().
-        // flat: measured need does not grow with input
-        mem("8GiB").
-        cpu(16).
         cache(24 * 60 * 60 * 1000)
-    // Without OOM reporting, oomRetry() starts with the largest retry
-    // allocation. Keep the original request on unsupported queues.
-    if execLimits.oomFallbacksSupported(execConstants.HEAVY_QUEUE) {
-        builder.oomRetry()
-    }
+    resources.configure(builder, execLimits.oomFallbacksSupported(execConstants.HEAVY_QUEUE))
     ORA := builder.run()
 
 	allEnrichmentCsv := ORA.getFile("pathwayEnrichmentResults.csv")
