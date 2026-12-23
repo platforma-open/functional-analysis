@@ -1,0 +1,13 @@
+pt := import("@platforma-sdk/workflow-tengo:pt")
+units := import("@platforma-sdk/workflow-tengo:units")
+
+export func(inputData, inputSpec) {
+	// The gene list has one row per gene. The R tool reads only CSV.
+	// A constant formula keeps the initial grant without disabling OOM retries.
+	ram := 16 * units.GiB
+	wf := pt.workflow().cpu(1).memFloor(ram).memIntercept(ram).memSlope(0)
+	wf.frame(pt.p.column("regulation", { data: inputData, spec: inputSpec })).
+		select(pt.sc.axis(inputSpec.axesSpec[0]).alias("Ensembl Id"),
+			pt.col("regulation").alias("Regulation direction")).save("geneList.csv")
+	return wf.run().getFile("geneList.csv")
+}

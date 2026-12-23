@@ -1,0 +1,15 @@
+execConstants := import("@platforma-sdk/workflow-tengo:exec.constants")
+
+enrichment := func(cmd, supportsOOM) {
+    // Measured memory use stayed flat across input sizes.
+    queue := execConstants.HEAVY_QUEUE
+    cmd.resources({ queue: queue, onCPU: { cpu: 16, ram: "8GiB" } })
+    // Without OOM reporting, oomRetry() starts with the largest retry
+    // allocation. Keep the original request on unsupported queues.
+    if supportsOOM(queue) {
+        cmd.oomRetry()
+    }
+    return cmd
+}
+
+export { enrichment: enrichment }
