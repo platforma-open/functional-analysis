@@ -1,7 +1,7 @@
 self := import("@platforma-sdk/workflow-tengo:tpl")
 
 text := import("text")
-xsv := import("@platforma-sdk/workflow-tengo:pframes.xsv")
+exportGeneList := import(":export-gene-list")
 exec := import("@platforma-sdk/workflow-tengo:exec")
 resources := import(":resources")
 execLimits := import("@platforma-sdk/workflow-tengo:exec.limits")
@@ -24,11 +24,7 @@ self.body(func(inputs) {
 	species := inputs.species
 	pathwayCollection := inputs.pathwayCollection
 
-    inputSpec.axesSpec[0].annotations = { "pl7.app/label": "Ensembl Id"}
-    inputSpec.annotations = {"pl7.app/label": "Regulation direction"}
-
-    // The gene list has one row per gene. The R tool reads only CSV.
-    csvGeneList := xsv.exportFrame([{data: inputData, spec: inputSpec}], "csv", {}, { mem: "16GiB", cpu: 1 })
+    csvGeneList := exportGeneList(inputData, inputSpec)
 
     // Join subset options into string to input it as an argument for R
     geneSubset := text.join(inputs.geneSubset, "_");
