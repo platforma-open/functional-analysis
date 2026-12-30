@@ -1,0 +1,8 @@
+self := import("@platforma-sdk/workflow-tengo:tpl")
+file := import("@platforma-sdk/workflow-tengo:file")
+exportGeneList := import(":export-gene-list")
+
+self.defineOutputs("csv")
+self.body(func(inputs) {
+	return { csv: file.exportFile(exportGeneList(inputs.column, inputs.spec)) }
+})

@@ -51,7 +51,7 @@
       "support": "mailto:support@milaboratories.com",
       "description": "Performs pathway enrichment analysis using clusterProfiler on Gene Ontology and Reactome databases to identify over-represented biological pathways in gene sets.",
       "longDescription": "file:../docs/description.md",
-      "changelog": "file:./CHANGELOG.md",
+      "changelog": "file:CHANGELOG.md",
       "tags": [
         "RNA-seq",
         "downstream"
